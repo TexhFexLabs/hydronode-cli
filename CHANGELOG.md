@@ -9,6 +9,8 @@ All notable changes to this project are listed here. The format follows
 ### Security
 
 - `url` 2.5.9 and `parquet` 60.2.0 (RUSTSEC-2026-0592, RUSTSEC-2026-0595).
+- `serde_json` 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659), yanked `serde` and
+  `pin-project-lite` releases replaced.
 
 ### Changed
 
