@@ -4,6 +4,18 @@ All notable changes to this project are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [0.1.3] - 2026-12-14
+
+### Security
+
+- `url` 2.5.9 and `parquet` 60.2.0 (RUSTSEC-2026-0592, RUSTSEC-2026-0595).
+- `serde_json` 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659), yanked `serde` and
+  `pin-project-lite` releases replaced.
+
+### Changed
+
+- Install scripts are served at `hydronode.tech/install.sh` and `install.ps1`.
+
 ## [0.1.2] - 2026-11-20
 
 ### Changed
