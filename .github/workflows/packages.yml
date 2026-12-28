@@ -1,7 +1,8 @@
 name: Packages
 
 # After the Release workflow finished a tag: Snap Store and winget. A release created with
-# GITHUB_TOKEN fires no `release` event, so this follows the workflow run instead. Each channel only
+# GITHUB_TOKEN fires no `release` event, so this follows the workflow run instead, and only the run of a
+# tag pushed to this repository: these jobs hold the store logins. Each channel only
 # runs once it is set up (repository variables SNAP_ENABLED / WINGET_ENABLED = "true"), see
 # docs/RELEASING.md.
 on:
@@ -22,7 +23,9 @@ jobs:
     if: >-
       vars.SNAP_ENABLED == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v')))
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'v')))
     strategy:
       fail-fast: false
       matrix:
@@ -36,7 +39,13 @@ jobs:
         env:
           TAG: ${{ github.event.workflow_run.head_branch }}
           INPUT: ${{ inputs.version }}
-        run: echo "version=${INPUT:-${TAG#v}}" >> "$GITHUB_OUTPUT"
+        run: |
+          version="${INPUT:-${TAG#v}}"
+          if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
+            echo "::error::not a version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - name: Fill in the version
         env:
           VERSION: ${{ steps.v.outputs.version }}
@@ -58,7 +67,9 @@ jobs:
     if: >-
       vars.WINGET_ENABLED == 'true' &&
       (github.event_name == 'workflow_dispatch' ||
-       (github.event.workflow_run.conclusion == 'success' && startsWith(github.event.workflow_run.head_branch, 'v')))
+       (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        startsWith(github.event.workflow_run.head_branch, 'v')))
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
